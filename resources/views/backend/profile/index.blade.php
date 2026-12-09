@@ -81,11 +81,12 @@
                     <div
                         class="profile-cover"
                         id="cover-preview"
-                        @if ($user->image)
-                            style="background-image: url('{{ asset('storage/'.$user->image) }}')"
+                        @if ($coverImageUrl)
+                            style="background-image: url('{{ $coverImageUrl }}')"
                         @endif
                     >
-                        <span class="profile-cover-placeholder @if ($user->image) d-none @endif" id="cover-text">
+                        <span class="profile-cover-placeholder @if ($coverImageUrl) d-none @endif" id="cover-text">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvW2jXorDcuGUNTFpAegqf0X6FfCi7FLF4WpZ4oyrwqA&s=10" alt="Cover placeholder" class="mb-2" width="48">
                             No cover photo selected
                         </span>
                         <input

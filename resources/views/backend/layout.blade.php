@@ -66,6 +66,15 @@
   </head>
 
   <body>
+    @php
+      $profileImagePath = Auth::user()->image;
+      $profileAvatarUrl = is_string($profileImagePath)
+          && str_starts_with($profileImagePath, 'profile-covers/')
+          && \Illuminate\Support\Facades\Storage::disk('local')->exists($profileImagePath)
+              ? route('admin.profile.cover')
+              : 'https://api.dicebear.com/11.x/jonna/svg?seed=Yara' . Auth::user()->name;
+    @endphp
+
     <!-- Layout wrapper -->
     <div class="layout-wrapper layout-content-navbar">
       <div class="layout-container">
@@ -204,7 +213,7 @@
                 <li class="nav-item navbar-dropdown dropdown-user dropdown">
                   <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
-                      <img src="{{ asset('/assets/img/avatars/1.png') }}" alt class="w-px-40 h-auto rounded-circle" />
+                      <img src="{{ $profileAvatarUrl }}" alt class="w-px-40 h-auto rounded-circle" />
                     </div>
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end">
@@ -213,7 +222,7 @@
                         <div class="d-flex">
                           <div class="flex-shrink-0 me-3">
                             <div class="avatar avatar-online">
-                              <img src="{{ asset('/assets/img/avatars/1.png') }}" alt class="w-px-40 h-auto rounded-circle" />
+                              <img src="{{ $profileAvatarUrl }}" alt class="w-px-40 h-auto rounded-circle" />
                             </div>
                           </div>
                           <div class="flex-grow-1">

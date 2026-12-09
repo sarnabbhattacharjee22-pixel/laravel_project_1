@@ -26,7 +26,8 @@ test('backend profile page renders its profile navigation link', function () {
         ->assertOk()
         ->assertSee(route('admin.profile.index'))
         ->assertSeeText('Profile details')
-        ->assertSee('action="'.route('admin.profile.update.info').'"', false);
+        ->assertSee('action="'.route('admin.profile.update.info').'"', false)
+        ->assertSee('src="'.asset('/assets/img/avatars/1.png').'"', false);
 });
 
 test('backend profile form submits to its post update route', function () {
@@ -148,8 +149,8 @@ test('correct password must be provided to delete account', function () {
     $this->assertNotNull($user->fresh());
 });
 
-test('authenticated users can save their profile details and cover photo', function () {
-    Storage::fake('public');
+test('authenticated users can save their profile details and cover photo to private storage', function () {
+    Storage::fake('local');
 
     $user = User::factory()->create([
         'username' => 'existing-handle',
@@ -179,15 +180,33 @@ test('authenticated users can save their profile details and cover photo', funct
         'image' => $updatedUser->image,
     ]);
 
-    Storage::disk('public')->assertExists($updatedUser->image);
+    Storage::disk('local')->assertExists($updatedUser->image);
 
-    $this->actingAs($updatedUser)
-        ->get(route('admin.profile.index'))
+    $this->get(route('admin.profile.index'))
         ->assertOk()
         ->assertSee('Swal.fire', false)
         ->assertSee('Your profile information has been updated successfully.', false)
         ->assertSee('value="Updated Name"', false)
-        ->assertSee('value="existing-handle"', false);
+        ->assertSee('value="existing-handle"', false)
+        ->assertSee(route('admin.profile.cover'), false)
+        ->assertSee('src="'.route('admin.profile.cover').'"', false);
+
+    $this->get(route('admin.profile.cover'))
+        ->assertOk()
+        ->assertStreamed();
+});
+
+test('backend profile avatar falls back when the private image is missing', function () {
+    Storage::fake('local');
+    $user = User::factory()->create([
+        'image' => 'profile-covers/deleted-cover.jpg',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('admin.profile.index'))
+        ->assertOk()
+        ->assertSee('src="https://api.dicebear.com/11.x/jonna/svg?seed=Yara' . $user->name . '"', false)
+        ->assertDontSee(route('admin.profile.cover'), false);
 });
 
 test('profile updates reject a username that belongs to another user', function () {

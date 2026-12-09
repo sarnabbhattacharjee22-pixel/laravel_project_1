@@ -8,9 +8,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
 {
@@ -19,7 +21,17 @@ class ProfileController extends Controller
         $user = Auth::user();
         abort_unless($user instanceof User, 403);
 
-        return view('backend.profile.index', ['user' => $user]);
+        $imagePath = $user->image;
+        $coverImageUrl = is_string($imagePath)
+            && str_starts_with($imagePath, 'profile-covers/')
+            && Storage::disk('local')->exists($imagePath)
+                ? route('admin.profile.cover')
+                : null;
+
+        return view('backend.profile.index', [
+            'user' => $user,
+            'coverImageUrl' => $coverImageUrl,
+        ]);
     }
 
     public function update(Request $request)
@@ -68,7 +80,7 @@ class ProfileController extends Controller
         ];
 
         if ($request->hasFile('cover_photo')) {
-            $imagePath = $request->file('cover_photo')->store('profile-covers', 'public');
+            $imagePath = $request->file('cover_photo')->store('profile-covers', 'local');
 
             if ($imagePath === false) {
                 throw new RuntimeException('Unable to store the uploaded profile cover.');
@@ -80,5 +92,48 @@ class ProfileController extends Controller
         $user->update($profileData);
 
         return back()->with('success', 'Your profile information has been updated successfully.');
+    }
+
+    public function showCover(): StreamedResponse
+    {
+        $user = Auth::user();
+        abort_unless($user instanceof User, 403);
+
+        $imagePath = $user->image;
+        abort_unless(
+            is_string($imagePath)
+                && str_starts_with($imagePath, 'profile-covers/')
+                && Storage::disk('local')->exists($imagePath),
+            404
+        );
+
+        return Storage::disk('local')->response($imagePath);
+    }
+
+    public function user_image_update(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'profile_image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'profile_image.required' => 'Please select an image to upload.',
+            'profile_image.image' => 'The selected file must be an image.',
+            'profile_image.mimes' => 'The profile image must be a file of type: jpg, jpeg, png, webp.',
+            'profile_image.max' => 'The profile image must not be greater than 5MB.',
+        ]);
+
+        $user = Auth::user();
+        abort_unless($user instanceof User, 403);
+
+        $imagePath = $request->file('profile_image')->store('profile-covers', 'local');
+
+        if ($imagePath === false) {
+            throw new RuntimeException('Unable to store the uploaded profile image.');
+        }
+
+        $user->update([
+            'image' => $imagePath,
+        ]);
+
+        return back()->with('success', 'Your profile image has been updated successfully.');
     }
 }
