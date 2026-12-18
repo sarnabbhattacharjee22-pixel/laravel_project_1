@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('category_name')->nullable();
             $table->foreignId('category_id')->nullable()->constrained()->onDelete('cascade');
-            $table->string('sub_category_name')->nullable();
+            $table->foreignID('sub_category_name')->nullable();
             $table->timestamps();
         });
     }

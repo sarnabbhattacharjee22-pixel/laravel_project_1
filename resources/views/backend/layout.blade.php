@@ -82,7 +82,7 @@
 
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
           <div class="app-brand demo">
-            <a href="index.html" class="app-brand-link">
+            <a href="{{ route('dashboard') }}" class="app-brand-link">
               <span class="app-brand-logo demo">
                 <svg
                   width="25"
@@ -157,10 +157,7 @@
               </a>
             </li>
 
-
-
-
-   <!-- Category -->
+            <!-- Category -->
             <li class="menu-item {{ request()->routeIs('category.index') ? 'active' : '' }}">
               <a href="{{ route('category.index') }}" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-category"></i>
@@ -168,7 +165,13 @@
               </a>
             </li>
 
-
+            <!-- Products -->
+            <li class="menu-item {{ request()->routeIs('admin.product.*') ? 'active' : '' }}">
+              <a href="{{ route('admin.product.index') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-category"></i>
+                <div data-i18n="Analytics">Product</div>
+              </a>
+            </li>
 
             <!-- Layouts -->
             <li class="menu-item">
@@ -183,8 +186,8 @@
                     <div data-i18n="Without menu">Without menu</div>
                   </a>
                 </li>
-
-
+              </ul>
+            </li>
           </ul>
         </aside>
         <!-- / Menu -->
@@ -205,28 +208,14 @@
 
             <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
               <!-- Search -->
-               @stack('search')
-              <!-- <div class="navbar-nav align-items-center">
-                <div class="nav-item d-flex align-items-center">
-                  <i class="bx bx-search fs-4 lh-0"></i>
-                  <input
-                    type="text"
-                    class="form-control border-0 shadow-none"
-                    placeholder="Search..."
-                    aria-label="Search..."
-                  />
-                </div>
-              </div>
--->
-              <!-- /Search -->
+              @stack('search')
 
               <ul class="navbar-nav flex-row align-items-center ms-auto">
-
                 <!-- User -->
                 <li class="nav-item navbar-dropdown dropdown-user dropdown">
                   <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
-                      <img src="{{ $profileAvatarUrl }}" alt class="w-px-40 h-auto rounded-circle" />
+                      <img src="{{ $profileAvatarUrl }}" alt="{{ Auth::user()->name }} avatar" class="w-px-40 h-auto rounded-circle" />
                     </div>
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end">
@@ -235,7 +224,7 @@
                         <div class="d-flex">
                           <div class="flex-shrink-0 me-3">
                             <div class="avatar avatar-online">
-                              <img src="{{ $profileAvatarUrl }}" alt class="w-px-40 h-auto rounded-circle" />
+                              <img src="{{ $profileAvatarUrl }}" alt="{{ Auth::user()->name }} avatar" class="w-px-40 h-auto rounded-circle" />
                             </div>
                           </div>
                           <div class="flex-grow-1">
@@ -254,18 +243,17 @@
                         <span class="align-middle">My Profile</span>
                       </a>
                     </li>
-                  
                     <li>
                       <div class="dropdown-divider"></div>
                     </li>
                     <li>
-                     <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                          <button type="submit" class="dropdown-item">
-                            <i class="bx bx-power-off me-2"></i>
-                            <span class="align-middle">Log Out</span>
-                          </button>
-                        </form>
+                      <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="dropdown-item">
+                          <i class="bx bx-power-off me-2"></i>
+                          <span class="align-middle">Log Out</span>
+                        </button>
+                      </form>
                     </li>
                   </ul>
                 </li>
@@ -281,10 +269,8 @@
             <!-- Content -->
 
             <div class="container">
-                            @yield('backend_content')
-
+              @yield('backend_content')
             </div>
-
           </div>
           <!-- Content wrapper -->
         </div>
@@ -295,8 +281,6 @@
       <div class="layout-overlay layout-menu-toggle"></div>
     </div>
     <!-- / Layout wrapper -->
-
-
 
     <!-- Core JS -->
     <!-- build:js assets/vendor/js/core.js -->
