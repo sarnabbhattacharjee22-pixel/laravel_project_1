@@ -172,6 +172,13 @@
                 <div data-i18n="Analytics">Product</div>
               </a>
             </li>
+            <!-- SEO -->
+            <li class="menu-item {{ request()->routeIs('admin.seo.*') ? 'active' : '' }}">
+              <a href="{{ route('admin.seo.index') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-search-alt"></i>
+                <div data-i18n="SEO">SEO</div>
+              </a>
+            </li>
 
             <!-- Layouts -->
             <li class="menu-item">
