@@ -32,7 +32,7 @@
     <meta name="description" content="" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('/assets/img/favicon/favicon.ico') }}" />
+    <link rel="icon" type="image/png" href="{{ asset('frontend/assets/logo.png') }}?v=2">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -177,6 +177,20 @@
               <a href="{{ route('admin.seo.index') }}" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-search-alt"></i>
                 <div data-i18n="SEO">SEO</div>
+              </a>
+            </li>
+            <!-- Blog -->
+            <li class="menu-item {{ request()->routeIs('admin.blog.*') ? 'active' : '' }}">
+              <a href="{{ route('admin.blog.index') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-news"></i>
+                <div data-i18n="Blog">Blog</div>
+              </a>
+            </li>
+            <!-- About & Contact -->
+            <li class="menu-item {{ request()->routeIs('admin.pages.*') ? 'active' : '' }}">
+              <a href="{{ route('admin.pages.index') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-book-content"></i>
+                <div data-i18n="About & Contact">About &amp; Contact</div>
               </a>
             </li>
 
